@@ -3,11 +3,15 @@ name: Daily Stock Data Update
 on:
   schedule:
     - cron: '30 7 * * 1-5'   # 16:30 JST 平日（引け後・株探warning板を取得）
+    - cron: '0 13 * * 1-5'   # 22:00 JST 平日（実行遅延・失敗に備えた2回目。同じ取引日は上書き）
   workflow_dispatch:
     inputs:
       target_date:
         description: '対象日 (YYYY-MM-DD) — 空欄で当日'
         required: false
+
+concurrency:
+  group: stock-data-update
 
 jobs:
   update:
@@ -20,6 +24,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v5
